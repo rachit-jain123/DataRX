@@ -197,25 +197,23 @@ function runStep(step) {
   const terminal = document.getElementById('outputTerminal');
   const content = document.getElementById('outputContent');
   terminal.style.display = 'block';
+  terminal.scrollIntoView({ behavior: 'smooth', block: 'start' });
   content.innerHTML = '';
 
+  // Pre-process text: wrap colored tokens with closed spans
+  const coloredText = text
+    .replace(/\[OK\]/g, '<span style="color:#5DCAA5;">[OK]</span>')
+    .replace(/\[DataRx\]/g, '<span style="color:#EF9F27;">[DataRx]</span>');
+
+  const lines = coloredText.split('\n');
   let i = 0;
   const interval = setInterval(() => {
-    if (i < text.length) {
-      const ch = text[i];
-      if (ch === '\n') {
-        content.innerHTML += '<br>';
-      } else if (text.substring(i, i + 4) === '[OK]') {
-        content.innerHTML += '<span style="color:#5DCAA5;">';
-      } else if (text.substring(i, i + 8) === '[DataRx]') {
-        content.innerHTML += '<span style="color:#EF9F27;">';
-      } else {
-        content.innerHTML += ch;
-      }
+    if (i < lines.length) {
+      content.innerHTML += (i > 0 ? '<br>' : '') + lines[i];
       i++;
       terminal.scrollTop = terminal.scrollHeight;
     } else {
       clearInterval(interval);
     }
-  }, 6);
+  }, 60);
 }
